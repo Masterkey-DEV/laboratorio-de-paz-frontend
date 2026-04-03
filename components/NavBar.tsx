@@ -2,19 +2,18 @@
 import React, { useState, useEffect } from "react";
 import { MdNightlight } from "react-icons/md";
 import { CiLight } from "react-icons/ci";
-import { GiColombia } from "react-icons/gi";
-import { Ref } from "./Ref";
+import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
 import Link from "next/link";
 
 export function NavBar() {
   const [isDark, setIsDark] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    // Verificar preferencia inicial
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const savedTheme = localStorage.getItem("theme");
 
-    // Si hay algo guardado o el sistema es dark
     if (savedTheme === "dark" || (!savedTheme && mq.matches)) {
       setIsDark(true);
       document.documentElement.classList.add("dark");
@@ -22,6 +21,13 @@ export function NavBar() {
       setIsDark(false);
       document.documentElement.classList.remove("dark");
     }
+
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const toggleTheme = () => {
@@ -37,60 +43,132 @@ export function NavBar() {
     }
   };
 
-  return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur-md transition-colors duration-300 dark:bg-slate-950/80 dark:border-slate-800">
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* LOGO SECTION */}
-        <div className="flex gap-2 items-center">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-slate-800 hover:text-black transition-colors dark:text-slate-100 dark:hover:text-white"
-          >
-            <GiColombia className="text-2xl" />
-            <span className="headline text-xl font-extrabold tracking-tight">
-              FunegSoy
-            </span>
-          </Link>
+  const navLinks = [
+    { href: "/", label: "Inicio" },
+    { href: "/about", label: "Quienes Somos" },
+    { href: "/contact", label: "Unetenos" },
+  ];
 
-          {/* THEME TOGGLE BUTTON */}
+  return (
+    <header
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        isScrolled
+          ? "bg-background/95 backdrop-blur-md shadow-sm border-b border-border"
+          : "bg-transparent"
+      }`}
+    >
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        {/* Logo */}
+        <Link
+          href="/"
+          className="flex items-center gap-3 group"
+        >
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+            <span className="text-primary-foreground font-bold text-lg">LP</span>
+          </div>
+          <div className="hidden sm:block">
+            <span className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+              Laboratorio de Paz
+            </span>
+            <p className="text-xs text-muted-foreground">Funegsoy</p>
+          </div>
+        </Link>
+
+        {/* Desktop Navigation */}
+        <ul className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        {/* Actions */}
+        <div className="flex items-center gap-2">
+          {/* Theme Toggle */}
           <button
             type="button"
-            className="ml-2 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all hover:bg-slate-200 dark:bg-slate-800 dark:text-yellow-400 dark:hover:bg-slate-700 hover:scale-105 active:scale-95"
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-secondary-foreground transition-all hover:bg-secondary/80 hover:scale-105 active:scale-95"
             onClick={toggleTheme}
-            aria-label="Toggle Dark Mode"
+            aria-label="Cambiar tema"
           >
             {isDark ? (
               <MdNightlight className="text-lg" />
             ) : (
-              <CiLight className="text-xl font-bold" />
+              <CiLight className="text-xl" />
+            )}
+          </button>
+
+          {/* Auth Buttons */}
+          <div className="hidden sm:flex items-center gap-2">
+            <Link
+              href="/login"
+              className="text-sm font-medium px-4 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            >
+              Ingresar
+            </Link>
+            <Link
+              href="/register"
+              className="text-sm font-medium px-4 py-2.5 rounded-lg bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-all hover:shadow"
+            >
+              Registrarse
+            </Link>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            className="md:hidden flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label="Menu"
+          >
+            {isMenuOpen ? (
+              <HiOutlineX className="text-xl" />
+            ) : (
+              <HiOutlineMenu className="text-xl" />
             )}
           </button>
         </div>
-
-        {/* NAVIGATION LINKS (CENTER) */}
-        {/* Nota: Asegúrate de que tu componente <Ref> acepte clases o herede el color de texto */}
-        <ul className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
-          <Link href={"/"}>Inicio</Link>
-          <Link href={"/about"}>Somos porque somos</Link>
-          <Link href={"/contact"}>Únetenos</Link>
-        </ul>
-
-        {/* AUTH BUTTONS (RIGHT) */}
-        <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="text-sm font-medium px-4 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Iniciar sesión
-          </Link>
-          <Link
-            href="/register"
-            className="text-sm font-medium px-4 py-2 rounded-lg bg-slate-900 text-white shadow-sm hover:bg-slate-800 transition-all hover:shadow dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
-          >
-            Registrarse
-          </Link>
-        </div>
       </nav>
+
+      {/* Mobile Menu */}
+      {isMenuOpen && (
+        <div className="md:hidden bg-background border-t border-border">
+          <div className="px-4 py-4 space-y-2">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="block px-4 py-3 rounded-lg text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="pt-4 border-t border-border space-y-2">
+              <Link
+                href="/login"
+                className="block w-full text-center px-4 py-3 rounded-lg text-sm font-medium text-foreground bg-secondary hover:bg-secondary/80 transition-colors"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Ingresar
+              </Link>
+              <Link
+                href="/register"
+                className="block w-full text-center px-4 py-3 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Registrarse
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

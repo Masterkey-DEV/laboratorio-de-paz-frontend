@@ -1,3 +1,6 @@
+import { HiArrowRight, HiOutlineLocationMarker } from "react-icons/hi";
+import Link from "next/link";
+
 export type cardProps = {
   id: string;
   title: string;
@@ -7,38 +10,45 @@ export type cardProps = {
 
 export function Card({ title, ubicacion, image, id }: cardProps) {
   return (
-    <a
+    <Link
       href={`/programas/${id}`}
-      className="group flex flex-col h-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm hover:shadow-xl hover:border-indigo-500/30 hover:-translate-y-2 transition-all duration-300"
+      className="group flex flex-col h-full bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-primary/30 transition-all duration-300"
     >
-      {/* Contenedor de Imagen con ratio fijo */}
-      <div className="relative aspect-video overflow-hidden">
+      {/* Image Container */}
+      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
         <img
           src={image}
           alt={title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute top-2 left-2 bg-white/90 dark:bg-zinc-900/90 backdrop-blur px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 shadow-sm">
-          {ubicacion}
+        {/* Location Badge */}
+        <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-background/90 backdrop-blur-sm px-3 py-1.5 rounded-full">
+          <HiOutlineLocationMarker className="w-3.5 h-3.5 text-primary" />
+          <span className="text-xs font-medium text-foreground">
+            {ubicacion}
+          </span>
         </div>
+        {/* Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
 
-      {/* Contenido */}
-      <div className="p-5 flex flex-col flex-grow">
-        {/* Título con Elipsis (Máximo 2 líneas) */}
-        <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100 leading-snug line-clamp-2 min-h-[3.5rem]">
+      {/* Content */}
+      <div className="flex flex-col flex-grow p-5">
+        <h3 className="text-lg font-bold text-card-foreground leading-snug line-clamp-2 mb-3 group-hover:text-primary transition-colors">
           {title}
         </h3>
 
-        {/* Espaciador flexible que empuja el link hacia abajo */}
+        {/* Spacer */}
         <div className="flex-grow" />
 
-        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-          <span className="text-indigo-600 dark:text-indigo-400 font-semibold text-sm group-hover:underline">
-            Ver más
+        {/* Footer */}
+        <div className="flex items-center justify-between pt-4 border-t border-border">
+          <span className="text-primary font-semibold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
+            Ver programa
+            <HiArrowRight className="w-4 h-4" />
           </span>
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
